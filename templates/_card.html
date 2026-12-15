@@ -1,0 +1,18 @@
+{% from "_ui.html" import frame, csrf with context %}
+<article class="product-card">
+  <a class="product-card-link" href="{{ url_for('product', slug=p.slug) }}">
+    <span class="product-card-media">{{ frame(p.photo) }}</span>
+    <span class="product-card-info">
+      <span class="product-card-name">{{ p.name }}</span>
+      <span class="product-card-price{% if p.price is none %} unavailable{% endif %}">{{ p.price|toman }}</span>
+    </span>
+  </a>
+  {% if p.price is not none %}
+  <form class="product-card-buy" method="post" action="{{ url_for('cart.add', product_id=p.id) }}">
+    {{ csrf() }}
+    <button class="button add-cart">افزودن به سبد<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h2l2 11h10l2-7H7M10 20h.01M17 20h.01"/></svg></button>
+  </form>
+  {% else %}
+  <p class="product-card-out">فعلاً قابل سفارش نیست</p>
+  {% endif %}
+</article>

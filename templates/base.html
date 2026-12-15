@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6efe2">
+  <title>{% block title %}بازآرا | نوشت‌افزار بازیافتی{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</head>
+<body>
+  <div class="page-edge edge-top" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+  {% include "_header.html" %}
+
+  <main id="main" tabindex="-1" class="wrap {% block main_class %}{% endblock %}">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ 'notice-error' if category == 'error' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand footer-brand" href="{{ url_for('home') }}">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" width="45" height="45" alt="">
+        <span><strong>بازآرا</strong><small>ایده‌های بزرگ از چیزهای کوچک آغاز می‌شوند</small></span>
+      </a>
+      <nav aria-label="پیوندهای راهنما">
+        <a href="{{ url_for('page', name='about') }}">درباره ما</a>
+        <a href="{{ url_for('page', name='guide') }}">راهنمای خرید</a>
+        <a href="{{ url_for('page', name='blog') }}">وبلاگ</a>
+        <a href="{{ url_for('page', name='terms') }}">شرایط سفارش</a>
+        <a href="{{ url_for('page', name='privacy') }}">حریم خصوصی</a>
+        <a href="{{ url_for('page', name='contact') }}">تماس با ما</a>
+      </nav>
+      <p>© فروشگاه بازآرا</p>
+    </div>
+  </footer>
+  <div class="page-edge edge-bottom" aria-hidden="true"></div>
+</body>
+</html>

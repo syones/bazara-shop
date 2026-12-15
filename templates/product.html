@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% from "_ui.html" import crumbs, csrf, frame, photo with context %}
+{% block title %}{{ p.name }} | بازآرا{% endblock %}
+{% block content %}
+{{ crumbs([('فروشگاه', url_for('products')), (p.category_name, url_for('products', category=p.category_slug)), (p.name, none)]) }}
+<section class="product-detail">
+  <div class="product-copy">
+    <p class="product-category"><a href="{{ url_for('products', category=p.category_slug) }}">{{ p.category_name }}</a></p>
+    <h1 class="product-title">{{ p.name }} <span class="title-doodle" aria-hidden="true">///</span></h1>
+    {% if p.tagline %}<p class="product-tagline">{{ p.tagline }}</p>{% endif %}
+    {% if reviews %}
+      {% set average = (reviews|sum(attribute='rating')) / (reviews|length) %}
+      <a class="text-link rating-summary" href="{{ url_for('product', slug=p.slug, tab='reviews', _anchor='product-information') }}">
+        <span class="rating-stars" aria-hidden="true">★★★★★</span>
+        <span>{{ average|round(1)|fa }} از ۵ ({{ reviews|length|fa }} دیدگاه)</span>
+      </a>
+    {% endif %}
+    <div class="price-row">
+      {% if p.price is not none %}
+        <p class="price">{{ p.price|toman }}</p>
+      {% else %}
+        <p class="price unavailable">قیمت ثبت نشده</p>
+      {% endif %}
+    </div>
+    {% if p.description %}
+    <p class="product-description">
+      <svg class="leaf-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C10 4 4 8 5 15a5 5 0 0 0 5 4c7 0 10-8 10-15ZM4 20l10-10"/></svg>
+      {{ p.description }}
+    </p>
+    {% endif %}
+    <ul class="product-features" aria-label="ویژگی‌های محصول">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C10 4 4 8 5 15a5 5 0 0 0 5 4c7 0 10-8 10-15ZM4 20l10-10"/></svg>
+        دوستدار محیط زیست
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 4 6 6-9 9H5v-6Zm-3 3 6 6M4 20h16"/></svg>
+        کیفیت بالا
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16ZM14 7l3 3"/></svg>
+        نوشتار روان
+      </li>
+    </ul>
+    <div class="product-purchase">
+      {% if p.price is not none %}
+        <form class="product-buy" method="post" action="{{ url_for('cart.add', product_id=p.id) }}">
+          {{ csrf() }}
+          <label class="qty-field">
+            <span class="sr-only">تعداد</span>
+            <input type="number" name="quantity" value="1" min="1" max="99" required aria-label="تعداد">
+          </label>
+          <button class="button buy-pill">افزودن به سبد خرید
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h2l2 11h10l2-7H7M10 20h.01M17 20h.01"/></svg>
+          </button>
+        </form>
+        <span class="heart-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20Z"/></svg>
+        </span>
+        <p class="field-hint">بدون پرداخت آنلاین. پیگیری سفارش از حساب کاربری.</p>
+      {% else %}
+        <p class="field-hint">این محصول فعلاً قابل سفارش نیست.</p>
+        <a class="button secondary" href="{{ url_for('products', available='1') }}">محصولات قابل سفارش</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="product-gallery" data-gallery>
+    <div class="gallery-stage">
+    {% for image in photos or [none] %}
+      <figure class="gallery-slide" id="product-photo-{{ loop.index }}" data-slide{% if not loop.first %} hidden{% endif %}>
+        {{ frame(image, p.name ~ '، تصویر ' ~ loop.index|fa if image else '', eager=loop.first) }}
+        {% if not image %}<figcaption>تصویر محصول هنوز ثبت نشده است.</figcaption>{% endif %}
+      </figure>
+    {% endfor %}
+    </div>
+    {% if photos|length > 1 %}
+    <div class="gallery-thumbs" data-photo-controls hidden>
+      {% for image in photos %}
+      <button type="button" class="gallery-thumb" aria-label="نمایش تصویر {{ loop.index|fa }}"
+              aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-controls="product-photo-{{ loop.index }}">
+        {{ photo(image, p.name ~ '، تصویر ' ~ loop.index|fa) }}
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<ul class="trust-bar" aria-label="خدمات فروشگاه">
+  <li>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><path d="M7 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM16 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z"/></svg>
+    ارسال سریع
+  </li>
+  <li>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+    خرید مطمئن
+  </li>
+  <li>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1s4 1 6 1ZM12 7c2-4 6-4 6-1s-4 1-6 1Z"/></svg>
+    تخفیف‌های ویژه
+  </li>
+</ul>
+
+<section class="surface product-information" id="product-information" aria-label="اطلاعات محصول">
+  {% set tabs = [('description', 'توضیحات'), ('specifications', 'مشخصات فنی'), ('reviews', 'دیدگاه‌ها'), ('faq', 'پرسش‌های متداول')] %}
+  {% set selected = tab if tab in ['specifications', 'reviews', 'faq'] else 'description' %}
+  <nav class="product-tabs" aria-label="بخش‌های اطلاعات محصول">
+    {% for key, title in tabs %}
+    <a href="{{ url_for('product', slug=p.slug, tab=key, _anchor='product-information') }}"{% if selected == key %} aria-current="page"{% endif %}>{{ title }}</a>
+    {% endfor %}
+  </nav>
+  <div class="product-panel">
+  {% if selected == 'description' %}
+    <p class="preserve-lines">{{ p.description or 'توضیحات این محصول هنوز ثبت نشده است.' }}</p>
+  {% elif selected == 'specifications' %}
+    {% if p.specifications %}
+    <dl class="spec-list">
+      {% for line in p.specifications.splitlines() if line.strip() %}
+        {% set label, separator, value = line.partition(': ') %}
+        {% if separator and label.strip() and value.strip() %}
+          <div><dt>{{ label.strip() }}</dt><dd>{{ value.strip() }}</dd></div>
+        {% else %}
+          <div><dt class="sr-only">مشخصات</dt><dd>{{ line }}</dd></div>
+        {% endif %}
+      {% endfor %}
+    </dl>
+    {% else %}<p>مشخصات فنی این محصول هنوز ثبت نشده است.</p>{% endif %}
+  {% elif selected == 'faq' %}
+    {% set question, separator, answer = p.faq.partition('\n') %}
+    {% if question.strip().endswith('؟') and answer.strip() %}
+    <details class="faq-item" open>
+      <summary>{{ question }}</summary>
+      <p class="preserve-lines">{{ answer }}</p>
+    </details>
+    {% elif p.faq %}<p class="preserve-lines">{{ p.faq }}</p>{% endif %}
+    {% if p.price is not none %}
+    <details class="faq-item">
+      <summary>چطور سفارش بدهم؟</summary>
+      <p>تعداد را انتخاب کنید و محصول را به سبد خرید اضافه کنید. بعد از ورود، نشانی تحویل را ثبت کنید. در سایت پرداختی انجام نمی‌شود.</p>
+    </details>
+    {% else %}<p>این محصول فعلاً قابل سفارش نیست.</p>{% endif %}
+  {% else %}
+    {% for review in reviews %}
+    <article class="review">
+      <div><strong>{{ review.name.split()|first }}</strong> · <span class="muted">خریدار محصول</span></div>
+      <p class="rating" aria-label="امتیاز {{ review.rating|fa }} از پنج">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</p>
+      <p class="preserve-lines">{{ review.body }}</p>
+    </article>
+    {% else %}<p>هنوز دیدگاهی برای این محصول منتشر نشده است.</p>{% endfor %}
+    {% if may_review %}
+    <form class="form-stack narrow review-form" method="post" action="{{ url_for('product', slug=p.slug, _anchor='product-information') }}">
+      {{ csrf() }}
+      <h2>{{ 'ویرایش دیدگاه من' if my_review else 'ثبت دیدگاه' }}</h2>
+      {% if my_review and my_review.state == 'pending' %}<p class="field-hint">دیدگاه شما در انتظار بررسی است.</p>{% endif %}
+      <label>امتیاز
+        <select name="rating" required>
+          <option value="">از ۱ تا ۵</option>
+          {% for number in range(5, 0, -1) %}
+           <option value="{{ number }}"{% if my_review and my_review.rating == number %} selected{% endif %}>{{ number|fa }} از ۵</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>دیدگاه <textarea name="body" rows="3" maxlength="1000" required>{{ my_review.body if my_review else '' }}</textarea></label>
+      <p class="field-hint">پس از بررسی، دیدگاه با نام کوچک شما نمایش داده می‌شود.</p>
+      <button class="button primary">ثبت برای بررسی</button>
+    </form>
+    {% else %}<p class="field-hint">بعد از ارسال سفارش، می‌توانید دیدگاه خود را ثبت کنید.</p>{% endif %}
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

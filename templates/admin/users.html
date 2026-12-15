@@ -1,0 +1,15 @@
+{% extends "admin/table.html" %}
+{% set section_title = 'کاربران' %}
+{% set nav_item = 'users' %}
+{% set search_hint = 'نام یا ایمیل' %}
+{% set status_label = 'نوع حساب' %}
+{% set status_choices = {'customer':'مشتری', 'admin':'مدیر'} %}
+{% block records %}
+<div class="table-scroll"><table>
+  <thead><tr><th>نام</th><th>ایمیل</th><th>نوع حساب</th><th>عضویت</th><th>عملیات</th></tr></thead>
+  <tbody>{% for customer in result.rows %}
+    <tr><td class="record-title">{{ customer.name }}</td><td class="record-wide"><bdi>{{ customer.email }}</bdi></td><td data-label="نوع حساب">{{ 'مدیر' if customer.is_admin else 'مشتری' }}</td>
+      <td data-label="عضویت">{{ customer.created_at[:10]|fa }}</td><td><a class="text-link" href="{{ url_for('admin.user', user_id=customer.id) }}">جزئیات<span class="sr-only"> {{ customer.name }}</span></a></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

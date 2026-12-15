@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_ui.html" import crumbs, csrf with context %}
+{% block title %}ثبت سفارش | بازآرا{% endblock %}
+{% block content %}
+{{ crumbs([('سبد خرید', url_for('cart.view')), ('ثبت سفارش', none)]) }}
+<div class="page-heading"><h1>ثبت سفارش</h1><p>نشانی تحویل و اطلاعات گیرنده را بررسی کنید.</p></div>
+<form class="two-column" method="post">
+  {{ csrf() }}
+  <input type="hidden" name="checkout_key" value="{{ key }}">
+  <section class="surface form-stack checkout-fields">
+    <h2>اطلاعات تحویل</h2>
+    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+    <div class="field-grid">
+      <label>نام گیرنده <input name="recipient" value="{{ fields.recipient }}" required maxlength="80" autocomplete="name"></label>
+      <label>شمارهٔ تماس (اختیاری) <input name="phone" type="tel" value="{{ fields.phone }}" maxlength="32" autocomplete="tel" dir="ltr"></label>
+    </div>
+    <label>نشانی کامل <textarea name="address" maxlength="500" rows="4" required autocomplete="street-address">{{ fields.address }}</textarea></label>
+    <p class="field-hint">ایمیل حساب: <bdi>{{ g.user.email }}</bdi></p>
+  </section>
+  <aside class="surface purchase-summary">
+    <h2>خلاصهٔ سفارش</h2>
+    <ul class="checkout-items">
+    {% for item in items %}
+      <li><span>{{ item.product.name }} × {{ item.quantity|fa }}</span><strong>{{ item.subtotal|toman }}</strong></li>
+    {% endfor %}
+    </ul>
+    <div class="summary-total"><span>جمع کالاها</span><strong>{{ total|toman }}</strong></div>
+    <p class="field-hint">در این مرحله هیچ پرداختی انجام نمی‌شود. نتیجه را از حساب خود پیگیری کنید.</p>
+    <button class="button primary">تأیید و ثبت سفارش</button>
+    <a class="text-link" href="{{ url_for('cart.view') }}">بازگشت به سبد خرید</a>
+  </aside>
+</form>
+{% endblock %}

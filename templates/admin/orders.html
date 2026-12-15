@@ -1,0 +1,7 @@
+{% extends "admin/table.html" %}
+{% from "admin/_tables.html" import orders_table with context %}
+{% set section_title = 'سفارش‌ها' %}
+{% set nav_item = 'orders' %}
+{% set search_hint = 'شماره، مشتری یا ایمیل' %}
+{% set status_choices = status_labels %}
+{% block records %}{{ orders_table(result.rows) }}{% endblock %}

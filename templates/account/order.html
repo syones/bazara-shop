@@ -1,0 +1,18 @@
+{% extends "account/base.html" %}
+{% from "_ui.html" import csrf with context %}
+{% set section_title = 'جزئیات سفارش' %}
+{% set nav_item = 'account.dashboard' %}
+{% block account_content %}
+<a class="back-link" href="{{ url_for('account.dashboard') }}">بازگشت به سفارش‌ها</a>
+{% include "order.html" %}
+{% if order.status == 'pending' %}
+<details class="surface workspace-panel cancel-order">
+  <summary>لغو سفارش</summary>
+  <form class="form-stack" method="post">
+    {{ csrf() }}
+    <p>با تأیید شما، این سفارش لغو می‌شود.</p>
+    <button class="button danger self-start" name="action" value="cancel">تأیید لغو سفارش</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

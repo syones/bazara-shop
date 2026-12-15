@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% from "_ui.html" import csrf with context %}
+{% set section_title = 'پیام تماس' %}
+{% set nav_item = 'messages' %}
+{% block admin_content %}
+<a class="back-link" href="{{ url_for('admin.listing', section='messages') }}">بازگشت به پیام‌ها</a>
+<article class="surface workspace-panel">
+  <h2>{{ message.subject }}</h2>
+  <p class="muted">{{ message.name }} · <bdi>{{ message.email }}</bdi> · {{ message.created_at[:10]|fa }}</p>
+  <p class="preserve-lines">{{ message.body }}</p>
+  <div class="actions">
+    <a class="button primary small" href="mailto:{{ message.email }}">پاسخ با ایمیل</a>
+    <form method="post">
+      {{ csrf() }}
+      <button class="button secondary small" name="read" value="{{ 0 if message.is_read else 1 }}">
+        {{ 'علامت‌گذاری به‌عنوان خوانده‌نشده' if message.is_read else 'علامت‌گذاری به‌عنوان خوانده‌شده' }}
+      </button>
+    </form>
+  </div>
+</article>
+{% endblock %}

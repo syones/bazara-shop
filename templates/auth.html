@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_ui.html" import csrf with context %}
+{% set heading = 'ساخت حساب کاربری' if register else 'ورود به حساب کاربری' %}
+{% block title %}{{ heading }} | بازآرا{% endblock %}
+{% block main_class %}auth-page{% endblock %}
+{% block content %}
+<section class="surface auth-card">
+  <h1>{{ heading }}</h1>
+  {% if request.args.get('checkout') == '1' %}
+    <p class="muted">برای ادامهٔ خرید وارد شوید. سبد خرید شما محفوظ است.</p>
+  {% endif %}
+  {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+  <form class="form-stack" method="post">
+    {{ csrf() }}
+    {% if register %}<label>نام <input name="name" value="{{ name }}" required maxlength="80" autocomplete="name"></label>{% endif %}
+    <label>ایمیل <input type="email" name="email" value="{{ email }}" required maxlength="254" autocomplete="email" dir="ltr"></label>
+    <label>رمز عبور
+      <input type="password" name="password" required dir="ltr" autocomplete="{{ 'new-password' if register else 'current-password' }}"{% if register %} minlength="8" maxlength="128" aria-describedby="password-hint"{% endif %}>
+    </label>
+    {% if register %}<p class="field-hint" id="password-hint">حداقل ۸ نویسه</p>{% endif %}
+    <button class="button primary">{{ 'ثبت‌نام' if register else 'ورود' }}</button>
+  </form>
+  <div class="auth-footer">
+    <span>{{ 'قبلاً ثبت‌نام کرده‌اید؟' if register else 'هنوز حساب ندارید؟' }}</span>
+    <a class="text-link" href="{{ url_for('auth.login' if register else 'auth.register', checkout=request.args.get('checkout')) }}">
+      {{ 'وارد شوید' if register else 'ساخت حساب' }}
+    </a>
+  </div>
+</section>
+{% endblock %}

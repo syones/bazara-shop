@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_ui.html" import crumbs, csrf with context %}
+{% block title %}{{ title }} | بازآرا{% endblock %}
+{% block content %}
+{{ crumbs([(title, none)]) }}
+<div class="page-heading"><h1>{{ title }}</h1></div>
+{% if name == 'contact' %}
+<section class="surface info-content">
+  <p>برای پرسش دربارهٔ محصول یا پیگیری سفارش، پیام بگذارید. اگر سفارش ثبت کرده‌اید، شمارهٔ آن را هم بنویسید.</p>
+  {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+  <form class="form-stack" method="post">
+    {{ csrf() }}
+    <div class="field-grid">
+      <label>نام <input name="name" value="{{ fields.name|default('') }}" maxlength="80" autocomplete="name" required></label>
+      <label>ایمیل برای پاسخ <input name="email" type="email" value="{{ fields.email|default('') }}" maxlength="254" autocomplete="email" dir="ltr" required></label>
+    </div>
+    <label>موضوع <input name="subject" value="{{ fields.subject|default('') }}" maxlength="120" required></label>
+    <label>متن پیام <textarea name="body" rows="5" maxlength="2000" required>{{ fields.body|default('') }}</textarea></label>
+    <button class="button primary">ثبت پیام</button>
+  </form>
+</section>
+{% elif name == 'guide' %}
+<article class="surface info-content">
+  <ol class="guide-steps">
+    <li><h2>محصول را انتخاب کنید</h2><p>در فهرست محصولات، دسته یا فیلتر دلخواه را انتخاب کنید و کالاهای قابل سفارش را به سبد اضافه کنید.</p></li>
+    <li><h2>نشانی را وارد کنید</h2><p>وارد حساب شوید و نام گیرنده و نشانی را تأیید کنید. برای ثبت سفارش نیازی به پرداخت آنلاین نیست.</p></li>
+    <li><h2>وضعیت را پیگیری کنید</h2><p>جزئیات و وضعیت سفارش در حساب شما ثبت می‌شود. در صورت نیاز <a class="text-link" href="{{ url_for('page', name='contact') }}">پیام بگذارید</a>.</p></li>
+  </ol>
+  <a class="button primary" href="{{ url_for('products', available='1') }}">محصولات قابل سفارش</a>
+</article>
+{% elif name == 'about' %}
+<article class="surface info-content">
+  <h2>بازآرا؛ ایده‌های بزرگ از چیزهای کوچک آغاز می‌شوند</h2>
+  <p>بازآرا فروشگاه نوشت‌افزار بازیافتی است؛ از خودکار و مداد و دفتر تا لوازم طراحی و اکسسوری. مشخصات و قیمت‌های ثبت‌شده را در صفحهٔ هر محصول ببینید.</p>
+  <a class="button secondary" href="{{ url_for('products') }}">دیدن محصولات</a>
+</article>
+{% elif name == 'blog' %}
+<section class="info-content blog-list" aria-label="نوشته‌ها">
+  <article class="surface">
+    <h2>از برگه‌های باقی‌مانده استفاده کنید</h2>
+    <p>پیش از کنار گذاشتن یک دفتر، برگه‌های خالی آن را برای فهرست خرید، یادداشت کوتاه یا تمرین کنار بگذارید. برگه‌های جدا را می‌توانید با یک گیره کنار هم نگه دارید.</p>
+  </article>
+  <article class="surface">
+    <h2>عمر کیف و بسته‌بندی را بیشتر کنید</h2>
+    <p>کیسه و جعبهٔ سالم را در جای خشک نگه دارید تا برای حمل، هدیه یا نظم‌دهی دوباره استفاده شود.</p>
+  </article>
+</section>
+{% elif name == 'terms' %}
+<article class="surface info-content">
+  <h2>ثبت و پیگیری</h2>
+  <p>قیمت‌ها به تومان هستند. فقط محصولات قیمت‌دار قابل سفارش‌اند. پس از تأیید، شمارهٔ سفارش در حساب کاربری شما نمایش داده می‌شود. هنگام ثبت، مبلغی آنلاین دریافت نمی‌شود.</p>
+  <h2>تغییر یا لغو سفارش</h2>
+  <p>سفارش‌های در انتظار پیگیری را می‌توانید از حساب خود لغو کنید. برای هماهنگی دربارهٔ سفارش‌های دیگر <a class="text-link" href="{{ url_for('page', name='contact') }}">تماس بگیرید</a>.</p>
+</article>
+{% elif name == 'privacy' %}
+<article class="surface info-content">
+  <h2>اطلاعات لازم برای خرید</h2>
+  <p>نام، ایمیل، سفارش و اطلاعات تحویل برای حساب، پیگیری و رسیدگی به سفارش ثبت می‌شود. اطلاعات کارت یا پرداخت آنلاین از شما دریافت نمی‌شود.</p>
+  <h2>حساب و پیام‌ها</h2>
+  <p>اطلاعات تماس را در حساب خود می‌توانید تغییر دهید. نام کوچک شما فقط در کنار دیدگاه تأیید‌شده نمایش داده می‌شود. متن فرم تماس برای رسیدگی به پیام در اختیار مدیریت فروشگاه است.</p>
+</article>
+{% endif %}
+{% endblock %}

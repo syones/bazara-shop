@@ -1,0 +1,146 @@
+{% set endpoint = request.endpoint %}
+{% set active_page = request.view_args.name if endpoint == 'page' else endpoint %}
+{% set active_category = request.args.get('category') if endpoint == 'products' else none %}
+{% set icons = {
+  'menu': 'M3 5h18M3 12h18M3 19h18',
+  'close': 'M6 6l12 12M6 18L18 6',
+  'search': 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+  'home': 'M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-4v-8H9v8H5a2 2 0 0 1-2-2Z',
+  'products': 'm3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10M7.5 4.5l9 5',
+  'categories': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  'about': 'M20 3C10 3 3 7 4 15a6 6 0 0 0 6 5c8 0 11-9 10-17ZM3 21l11-11',
+  'blog': 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',
+  'contact': 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5',
+  'guide': 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4 2.8c-1 .4-1 1.2-1 2.2m0 3h.01',
+  'account': 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
+  'cart': 'M4 5h2l2 11h10l2-7H7M10 20h.01M17 20h.01',
+  'heart': 'M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20Z',
+  'admin': 'M3 3h18v18H3zM3 9h18m-6 0v12',
+  'filter': 'M3 5h18l-7 8v6l-4-2v-4Z',
+  'arrow': 'M5 12h14M13 6l6 6-6 6',
+  'truck': 'M3 6h11v9H3zM14 9h4l3 3v3h-7zM7 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM16 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z',
+  'shield': 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6Z',
+  'gift': 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1s4 1 6 1ZM12 7c2-4 6-4 6-1s-4 1-6 1Z',
+  'leaf': 'M20 4C10 4 4 8 5 15a5 5 0 0 0 5 4c7 0 10-8 10-15ZM4 20l10-10'
+} %}
+{% macro icon(name) -%}
+  <svg class="nav-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="{{ icons[name] }}"/>
+  </svg>
+{%- endmacro %}
+
+{% macro brand(show_logo=false) %}
+  <a class="brand" href="{{ url_for('home') }}">
+    {% if show_logo %}<img src="{{ url_for('static', filename='img/logo.png') }}" width="45" height="45" alt="">{% endif %}
+    <span><strong>بازآرا</strong><small>ایده‌های بزرگ از چیزهای کوچک آغاز می‌شوند</small></span>
+  </a>
+{% endmacro %}
+
+{% macro main_links(drawer=false) %}
+  {% for key, label, href in [
+    ('home', 'صفحه اصلی', url_for('home')),
+    ('products', 'دسته‌بندی محصولات', url_for('products')),
+    ('about', 'درباره ما', url_for('page', name='about')),
+    ('contact', 'تماس با ما', url_for('page', name='contact'))
+  ] %}
+    {% set current = active_page == key or (key == 'products' and endpoint == 'product') %}
+    <a href="{{ href }}"{% if current and not (drawer and active_category) %} aria-current="page"{% endif %}>
+      {% if drawer %}{{ icon(key) }}{% endif %}{{ label }}
+    </a>
+    {% if drawer and key == 'products' and categories %}
+      <details class="menu-categories"{% if active_category %} open{% endif %}>
+        <summary>{{ icon('categories') }}دسته‌بندی محصولات</summary>
+        {% for category in categories %}
+          <a href="{{ url_for('products', category=category.slug) }}"{% if active_category == category.slug %} aria-current="page"{% endif %}>{{ category.name }}</a>
+        {% endfor %}
+      </details>
+    {% endif %}
+  {% endfor %}
+{% endmacro %}
+
+{% macro shortcuts() %}
+  {% if g.user and g.user.is_admin %}
+    <a class="header-action admin-link" href="{{ url_for('admin.dashboard') }}"{% if request.blueprint == 'admin' %} aria-current="page"{% endif %}>{{ icon('admin') }}<span>پنل مدیریت</span></a>
+  {% endif %}
+  <a class="header-action heart-link" href="{{ url_for('products', available='1') }}" aria-label="محصولات قابل سفارش">
+    {{ icon('heart') }}
+  </a>
+  <a class="header-action account-link" href="{{ url_for('account.dashboard' if g.user else 'auth.login') }}"
+     {% if request.blueprint == 'account' or endpoint == 'auth.login' %}aria-current="page"{% endif %} aria-label="{{ 'حساب من' if g.user else 'ورود' }}">
+    {{ icon('account') }}<span class="sr-only">{{ 'حساب من' if g.user else 'ورود' }}</span>
+  </a>
+  <a class="header-action cart-link" href="{{ url_for('cart.view') }}"{% if endpoint == 'cart.view' %} aria-current="page"{% endif %} aria-label="سبد خرید">
+    {{ icon('cart') }}<span class="cart-label">سبد خرید</span>
+    {% if cart_count %}<span class="cart-count">{{ cart_count|fa }}</span>{% endif %}
+  </a>
+{% endmacro %}
+
+{% macro nav_search(extra_class='') %}
+  <form class="nav-search {{ extra_class }}" role="search" action="{{ url_for('products') }}" method="get">
+    <input type="search" name="q" maxlength="100" aria-label="جست‌وجو در سایت" placeholder="جستجو در سایت..."
+           value="{{ filters.q if endpoint == 'products' and filters is defined else '' }}">
+    <button type="submit" aria-label="جست‌وجو">{{ icon('search') }}</button>
+  </form>
+{% endmacro %}
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="masthead">
+      <a class="masthead-brand" href="{{ url_for('home') }}">
+        <strong>بازآرا</strong>
+        <span>ایده‌های بزرگ از چیزهای کوچک آغاز می‌شوند</span>
+      </a>
+      <svg class="masthead-plane" viewBox="0 0 220 70" aria-hidden="true">
+        <path d="M4 44c22-20 44 10 64-4 12-9 2-22-8-15-11 8 8 22 26 18 22-5 34-24 52-30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round"/>
+        <path d="M142 12l32 2-20 18-5-8-7-12Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+      <a class="header-doodle" href="{{ url_for('home') }}" aria-label="خانهٔ بازآرا">
+        <img src="{{ url_for('static', filename='img/logo-ink.png') }}" width="96" height="96" alt="">
+      </a>
+    </div>
+
+    <nav class="nav-pill" aria-label="منوی اصلی">
+      <button type="button" class="menu-button" aria-label="باز کردن منو" aria-haspopup="dialog"
+              aria-controls="site-menu" aria-expanded="false" hidden>{{ icon('menu') }}</button>
+      <div class="nav-links">
+        <a href="{{ url_for('home') }}"{% if active_page == 'home' %} aria-current="page"{% endif %}>صفحه اصلی</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <details class="nav-category-menu">
+          <summary>دسته‌بندی محصولات</summary>
+          <div class="nav-dropdown">
+            <a href="{{ url_for('products') }}">همهٔ محصولات</a>
+            {% for category in categories %}
+              <a href="{{ url_for('products', category=category.slug) }}"{% if active_category == category.slug %} aria-current="page"{% endif %}>{{ category.name }}</a>
+            {% endfor %}
+          </div>
+        </details>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="{{ url_for('page', name='about') }}"{% if active_page == 'about' %} aria-current="page"{% endif %}>درباره ما</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="{{ url_for('page', name='contact') }}"{% if active_page == 'contact' %} aria-current="page"{% endif %}>تماس با ما</a>
+      </div>
+      {{ nav_search() }}
+      <div class="header-tools">
+        <div class="shop-links">{{ shortcuts() }}</div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<dialog id="site-menu" class="site-menu" aria-label="منوی اصلی بازآرا">
+  <div class="menu-panel">
+    <div class="menu-heading">
+      {{ brand(show_logo=true) }}
+      <button type="button" class="menu-button" aria-label="بستن منو" autofocus>{{ icon('close') }}</button>
+    </div>
+    {{ nav_search('menu-search') }}
+    <nav class="menu-links" aria-label="منوی اصلی">
+      {{ main_links(drawer=true) }}
+      <a href="{{ url_for('page', name='guide') }}"{% if active_page == 'guide' %} aria-current="page"{% endif %}>
+        {{ icon('guide') }}راهنمای خرید
+      </a>
+    </nav>
+    <nav class="menu-shortcuts" aria-label="میان‌برهای خرید">{{ shortcuts() }}</nav>
+  </div>
+</dialog>

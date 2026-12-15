@@ -1,0 +1,20 @@
+{% extends "admin/table.html" %}
+{% from "_ui.html" import frame with context %}
+{% set section_title = 'محصولات' %}
+{% set nav_item = 'products' %}
+{% set search_hint = 'نام یا نشانی محصول' %}
+{% set status_choices = {'active':'نمایش در فروشگاه', 'hidden':'بایگانی‌شده'} %}
+{% block new_record %}<a class="button primary small" href="{{ url_for('admin.product') }}">محصول جدید</a>{% endblock %}
+{% block records %}
+<div class="table-scroll"><table>
+  <thead><tr><th>محصول</th><th>دسته</th><th>قیمت</th><th>نمایش</th><th>عملیات</th></tr></thead>
+  <tbody>{% for product in result.rows %}
+    <tr>
+      <td class="record-title"><span class="table-product">{{ frame(product.photo) }}<strong>{{ product.name }}</strong></span></td>
+      <td data-label="دسته">{{ product.category_name }}</td><td data-label="قیمت">{{ product.price|toman }}</td>
+      <td><span class="status {{ 'status-shipped' if product.is_active else 'status-cancelled' }}">{{ 'فعال' if product.is_active else 'بایگانی' }}</span></td>
+      <td><a class="text-link" href="{{ url_for('admin.product', product_id=product.id) }}">ویرایش<span class="sr-only"> {{ product.name }}</span></a></td>
+    </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

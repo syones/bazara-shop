@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% from "admin/_tables.html" import orders_table with context %}
+{% from "_ui.html" import empty_state, pagination with context %}
+{% set section_title = 'جزئیات کاربر' %}
+{% set nav_item = 'users' %}
+{% block admin_content %}
+<a class="back-link" href="{{ url_for('admin.listing', section='users') }}">بازگشت به کاربران</a>
+<section class="surface workspace-panel">
+  <h2>{{ customer.name }}</h2>
+  <dl class="facts">
+    <dt>ایمیل</dt><dd><bdi>{{ customer.email }}</bdi></dd>
+    <dt>عضویت</dt><dd>{{ customer.created_at[:10]|fa }}</dd>
+    <dt>نوع حساب</dt><dd>{{ 'مدیر' if customer.is_admin else 'مشتری' }}</dd>
+    <dt>شمارهٔ تماس</dt><dd><bdi>{{ customer.phone or '—' }}</bdi></dd>
+    <dt>نشانی حساب</dt><dd class="preserve-lines">{{ customer.address or '—' }}</dd>
+  </dl>
+</section>
+<h3>سفارش‌ها</h3>
+{% if result.rows %}
+<div class="surface data-surface">{{ orders_table(result.rows, show_customer=false) }}</div>
+{{ pagination(result, 'admin.user', {'user_id': customer.id}) }}
+{% else %}{{ empty_state('بدون سفارش', 'برای این حساب هنوز سفارشی ثبت نشده است.') }}{% endif %}
+{% endblock %}

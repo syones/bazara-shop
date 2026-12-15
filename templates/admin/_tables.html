@@ -1,0 +1,16 @@
+{% from "_ui.html" import status_badge with context %}
+{% macro orders_table(orders, show_customer=true) %}
+  <div class="table-scroll"><table>
+    <thead><tr><th>شمارهٔ سفارش</th>{% if show_customer %}<th>مشتری</th>{% endif %}<th>وضعیت</th><th>مبلغ</th><th>تاریخ</th></tr></thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td class="record-title"><a class="text-link" href="{{ url_for('admin.order', order_id=order.id) }}"><span class="mobile-label">سفارش </span>#{{ order.id|fa }}</a></td>
+        {% if show_customer %}<td data-label="مشتری"><a href="{{ url_for('admin.user', user_id=order.user_id) }}">{{ order.name }}</a></td>{% endif %}
+        <td>{{ status_badge(order.status) }}</td>
+        <td data-label="مبلغ">{{ order.total|toman }}</td><td data-label="تاریخ">{{ order.created_at[:10]|fa }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+{% endmacro %}

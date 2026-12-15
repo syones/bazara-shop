@@ -1,0 +1,20 @@
+{% extends "account/base.html" %}
+{% from "_ui.html" import csrf with context %}
+{% set section_title = 'مشخصات و نشانی' %}
+{% set nav_item = 'account.profile' %}
+{% block account_content %}
+<section class="surface workspace-panel">
+  <h2>مشخصات و نشانی</h2>
+  <p class="muted">نشانی ذخیره‌شده برای سفارش بعدی پیشنهاد می‌شود.</p>
+  {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+  <form class="form-stack" method="post">
+    {{ csrf() }}
+    <div class="field-grid">
+      <label>نام <input name="name" value="{{ fields.name }}" required maxlength="80" autocomplete="name"></label>
+      <label>شمارهٔ تماس <input name="phone" type="tel" value="{{ fields.phone }}" maxlength="32" autocomplete="tel" dir="ltr"></label>
+    </div>
+    <label>نشانی <textarea name="address" rows="4" maxlength="500" autocomplete="street-address">{{ fields.address }}</textarea></label>
+    <button class="button primary self-start">ذخیرهٔ مشخصات</button>
+  </form>
+</section>
+{% endblock %}

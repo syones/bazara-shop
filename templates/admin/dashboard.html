@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% from "admin/_tables.html" import orders_table with context %}
+{% from "_ui.html" import empty_state with context %}
+{% set section_title = 'نمای کلی' %}
+{% block admin_content %}
+<h2>نمای کلی</h2>
+<div class="metric-grid">
+  {% for title, value, section, filter in [
+      ('سفارش‌های در انتظار', counts.pending, 'orders', 'pending'),
+      ('محصولات فعال', counts.active_products, 'products', 'active'),
+      ('مشتریان', counts.customers, 'users', 'customer'),
+      ('پیام‌های خوانده‌نشده', counts.messages, 'messages', 'unread')] %}
+  <a class="surface metric" href="{{ url_for('admin.listing', section=section, status=filter or none) }}">
+    <strong>{{ value|fa }}</strong><span>{{ title }}</span><span class="circle-arrow" aria-hidden="true">‹</span>
+  </a>
+  {% endfor %}
+</div>
+<div class="section-heading standalone"><h2>آخرین سفارش‌ها</h2><a class="text-link" href="{{ url_for('admin.listing', section='orders') }}">همهٔ سفارش‌ها</a></div>
+{% if recent %}<div class="surface data-surface">{{ orders_table(recent) }}</div>
+{% else %}{{ empty_state('هنوز سفارشی ثبت نشده است', 'پس از ثبت سفارش مشتری، جزئیات آن را اینجا خواهید دید.') }}{% endif %}
+{% endblock %}

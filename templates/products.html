@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "_ui.html" import crumbs, empty_state, pagination with context %}
+{% block title %}{{ heading }} | بازآرا{% endblock %}
+{% block content %}
+{{ crumbs([(heading, none)]) }}
+<div class="page-heading page-heading-art">
+  <h1>{{ heading }}</h1>
+  <p>نوشت‌افزار بازیافتی بازآرا؛ ساده، کاربردی و دوستدار محیط زیست.</p>
+</div>
+<div class="catalog-layout">
+  <details class="surface filter-panel" data-responsive-filters{% if error %} data-invalid{% endif %} open>
+    <summary>فیلترها</summary>
+    <form class="filters form-stack" method="get" action="{{ url_for('products') }}" aria-label="فیلتر محصولات">
+      {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+      {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+      {% if filters.available == '1' %}<input type="hidden" name="available" value="1">{% endif %}
+      <input type="hidden" name="sort" value="{{ filters.sort }}">
+      <input type="hidden" name="display" value="{{ filters.display }}">
+      <div class="filter-title">
+        <h2>فیلترها</h2>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4Z"/></svg>
+      </div>
+      {% if kind_options %}
+      <fieldset class="filter-group">
+        <legend>نوع محصول</legend>
+        {% for value, label in kind_options %}
+          <label class="filter-check">
+            <input type="checkbox" name="kind" value="{{ value }}"{% if value in filters.kind %} checked{% endif %}>
+            <span>{{ label }}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+      <fieldset class="filter-group">
+        <legend>قیمت</legend>
+        {% for value, option in price_ranges.items() %}
+          <label class="filter-check">
+            <input type="checkbox" name="price" value="{{ value }}"{% if value in filters.price %} checked{% endif %}>
+            <span>{{ option[0] }}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
+      {% if color_options %}
+      <fieldset class="filter-group">
+        <legend>رنگ</legend>
+        <div class="color-options">
+          {% for value, name, hex in color_options %}
+          <label class="color-option" title="{{ name }}">
+            <input type="checkbox" name="color" value="{{ value }}"{% if value in filters.color %} checked{% endif %}>
+            <span class="color-dot" style="--dot: {{ hex }}"></span>
+            <span class="sr-only">{{ name }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endif %}
+      <button class="button dark">اعمال فیلترها</button>
+      {% if has_filters %}
+        <a class="text-link filter-clear" href="{{ url_for('products', category=filters.category) if filters.category else url_for('products') }}">پاک کردن فیلترها</a>
+      {% endif %}
+    </form>
+  </details>
+
+  <section class="catalog-results" aria-label="نتایج محصولات">
+    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+    {% if filters.q %}<p class="results-note">نتایج برای «{{ filters.q }}» · {{ result.total|fa }} محصول</p>{% endif %}
+    {% if result.rows %}
+    <div class="catalog-grid">
+      {% for p in result.rows %}{% include "_card.html" %}{% endfor %}
+    </div>
+
+    <div class="catalog-footer">
+      <form class="picker-form" method="get" action="{{ url_for('products') }}" data-auto-submit>
+        {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+        {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+        {% if filters.available == '1' %}<input type="hidden" name="available" value="1">{% endif %}
+        {% for value in filters.kind %}<input type="hidden" name="kind" value="{{ value }}">{% endfor %}
+        {% for value in filters.color %}<input type="hidden" name="color" value="{{ value }}">{% endfor %}
+        {% for value in filters.price %}<input type="hidden" name="price" value="{{ value }}">{% endfor %}
+        <input type="hidden" name="sort" value="{{ filters.sort }}">
+        <label class="pill-select">
+          <span>نمایش:</span>
+          <select name="display" aria-label="تعداد نمایش در هر صفحه">
+            {% for value, label in displays.items() %}
+              <option value="{{ value }}"{% if filters.display == value|string %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <noscript><button class="button small secondary">اعمال</button></noscript>
+      </form>
+
+      {{ pagination(result, 'products', {
+        'q': filters.q, 'category': filters.category, 'available': filters.available,
+        'kind': filters.kind, 'color': filters.color, 'price': filters.price,
+        'sort': filters.sort, 'display': filters.display
+      }) }}
+
+      <form class="picker-form" method="get" action="{{ url_for('products') }}" data-auto-submit>
+        {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+        {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+        {% if filters.available == '1' %}<input type="hidden" name="available" value="1">{% endif %}
+        {% for value in filters.kind %}<input type="hidden" name="kind" value="{{ value }}">{% endfor %}
+        {% for value in filters.color %}<input type="hidden" name="color" value="{{ value }}">{% endfor %}
+        {% for value in filters.price %}<input type="hidden" name="price" value="{{ value }}">{% endfor %}
+        <input type="hidden" name="display" value="{{ filters.display }}">
+        <label class="pill-select">
+          <span>مرتب بر اساس:</span>
+          <select name="sort" aria-label="مرتب‌سازی محصولات">
+            {% for value, option in sorts.items() %}
+              <option value="{{ value }}"{% if filters.sort == value %} selected{% endif %}>{{ option[0] }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <noscript><button class="button small secondary">اعمال</button></noscript>
+      </form>
+    </div>
+    {% else %}
+      {{ empty_state('محصولی پیدا نشد', 'عبارت جست‌وجو یا فیلترها را تغییر دهید.', url_for('products'), 'دیدن همهٔ محصولات') }}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% from "_ui.html" import csrf with context %}
+{% set section_title = 'جزئیات سفارش' %}
+{% set nav_item = 'orders' %}
+{% set admin_view = true %}
+{% block admin_content %}
+<a class="back-link" href="{{ url_for('admin.listing', section='orders') }}">بازگشت به سفارش‌ها</a>
+{% include "order.html" %}
+{% if transitions %}
+<section class="surface workspace-panel">
+  <h3>به‌روزرسانی وضعیت</h3>
+  <form class="form-stack" method="post">
+    {{ csrf() }}
+    <input type="hidden" name="previous" value="{{ order.status }}">
+    <div class="field-grid">
+      <label>وضعیت جدید
+        <select name="status" required>
+          <option value="">انتخاب کنید</option>
+          {% for status in transitions %}<option value="{{ status }}">{{ status_labels[status] }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>کد رهگیری (اختیاری) <input name="tracking" maxlength="80" dir="ltr" aria-describedby="tracking-hint">
+        <span class="field-hint" id="tracking-hint">فقط در صورت انتخاب «ارسال شد».</span>
+      </label>
+    </div>
+    <button class="button primary self-start">ذخیرهٔ وضعیت</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

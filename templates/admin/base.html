@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ section_title }} | مدیریت بازآرا{% endblock %}
+{% block main_class %}workspace-page admin-page{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>پنل مدیریت</h1><p>فروشگاه، سفارش‌ها و پشتیبانی مشتریان</p></div>
+<div class="workspace">
+  <aside class="surface workspace-nav admin-nav">
+    <nav aria-label="مدیریت فروشگاه">
+      <a href="{{ url_for('admin.dashboard') }}"{% if not nav_item %} aria-current="page"{% endif %}>نمای کلی</a>
+      {% for section, label in [('orders', 'سفارش‌ها'), ('products', 'محصولات'), ('categories', 'دسته‌بندی‌ها'), ('users', 'کاربران'), ('reviews', 'دیدگاه‌ها'), ('messages', 'پیام‌ها')] %}
+        <a href="{{ url_for('admin.listing', section=section) }}"{% if nav_item == section %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="workspace-main">{% block admin_content %}{% endblock %}</div>
+</div>
+{% endblock %}

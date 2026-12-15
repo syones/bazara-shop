@@ -1,0 +1,17 @@
+{% extends "admin/table.html" %}
+{% set section_title = 'دسته‌بندی‌ها' %}
+{% set nav_item = 'categories' %}
+{% set search_hint = 'نام دسته' %}
+{% block new_record %}<a class="button primary small" href="{{ url_for('admin.category') }}">دستهٔ جدید</a>{% endblock %}
+{% block records %}
+<div class="table-scroll"><table>
+  <thead><tr><th>نام دسته</th><th>محصولات</th><th>جایگاه خانه</th><th>عملیات</th></tr></thead>
+  <tbody>{% for category in result.rows %}
+  <tr>
+    <td class="record-title">{{ category.name }}</td><td data-label="محصولات">{{ category.product_count|fa }}</td>
+    <td data-label="جایگاه خانه">{{ category.home_slot|fa if category.home_slot else '—' }}</td>
+    <td><a class="text-link" href="{{ url_for('admin.category', category_id=category.id) }}">ویرایش<span class="sr-only"> {{ category.name }}</span></a></td>
+  </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

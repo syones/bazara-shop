@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_ui.html" import csrf with context %}
+{% block title %}{{ section_title }} | حساب کاربری | بازآرا{% endblock %}
+{% block main_class %}workspace-page{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>حساب کاربری</h1></div>
+<div class="workspace">
+  <aside class="surface workspace-nav">
+    <strong>{{ g.user.name }}</strong>
+    <p class="field-hint"><bdi>{{ g.user.email }}</bdi></p>
+    <nav aria-label="حساب کاربری">
+      {% for endpoint, label in [('account.dashboard','سفارش‌های من'), ('account.profile','مشخصات و نشانی'), ('account.password','تغییر رمز عبور')] %}
+        <a href="{{ url_for(endpoint) }}"{% if nav_item == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="button secondary small">خروج از حساب</button></form>
+  </aside>
+  <div class="workspace-main">{% block account_content %}{% endblock %}</div>
+</div>
+{% endblock %}

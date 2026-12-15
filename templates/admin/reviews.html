@@ -1,0 +1,20 @@
+{% extends "admin/table.html" %}
+{% from "_ui.html" import csrf with context %}
+{% set section_title = 'دیدگاه‌ها' %}
+{% set nav_item = 'reviews' %}
+{% set search_hint = 'نام محصول یا متن دیدگاه' %}
+{% set status_choices = review_states %}
+{% block records %}
+{% for review in result.rows %}
+<article class="moderation-row">
+  <div class="section-heading"><h3>{{ review.product }}</h3><span class="status">{{ review_states[review.state] }}</span></div>
+  <p>{{ review.customer }} · {{ review.rating|fa }} از ۵</p>
+  <p class="preserve-lines">{{ review.body }}</p>
+  <form class="actions" method="post" action="{{ url_for('admin.moderate_review', review_id=review.id) }}">
+    {{ csrf() }}<input type="hidden" name="version" value="{{ review.version }}">
+    {% if review.state != 'published' %}<button class="button primary small" name="state" value="published">انتشار</button>{% endif %}
+    {% if review.state != 'hidden' %}<button class="button secondary small" name="state" value="hidden">{{ 'پنهان کردن' if review.state == 'published' else 'رد دیدگاه' }}</button>{% endif %}
+  </form>
+</article>
+{% endfor %}
+{% endblock %}

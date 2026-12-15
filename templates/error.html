@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_ui.html" import empty_state with context %}
+{% block title %}{{ title }} | بازآرا{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>{{ title }}</h1></div>
+{{ empty_state('بازگشت به فروشگاه', message, url_for('home'), 'صفحهٔ اصلی') }}
+{% endblock %}

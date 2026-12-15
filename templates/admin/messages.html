@@ -1,0 +1,17 @@
+{% extends "admin/table.html" %}
+{% set section_title = 'پیام‌های تماس' %}
+{% set nav_item = 'messages' %}
+{% set search_hint = 'موضوع، نام یا ایمیل' %}
+{% set status_choices = {'unread':'خوانده‌نشده', 'read':'خوانده‌شده'} %}
+{% block records %}
+<div class="table-scroll"><table>
+  <thead><tr><th>موضوع</th><th>فرستنده</th><th>تاریخ</th><th>وضعیت</th></tr></thead>
+  <tbody>{% for message in result.rows %}
+    <tr>
+      <td class="record-title"><a class="text-link" href="{{ url_for('admin.message', message_id=message.id) }}">{{ message.subject }}</a></td>
+      <td data-label="فرستنده">{{ message.name }}</td><td data-label="تاریخ">{{ message.created_at[:10]|fa }}</td>
+      <td><span class="status {{ 'status-pending' if not message.is_read }}">{{ 'خوانده‌شده' if message.is_read else 'خوانده‌نشده' }}</span></td>
+    </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "admin/base.html" %}
+{% from "_ui.html" import csrf, frame with context %}
+{% set section_title = 'ویرایش محصول' if product else 'محصول جدید' %}
+{% set nav_item = 'products' %}
+{% block admin_content %}
+<a class="back-link" href="{{ url_for('admin.listing', section='products') }}">بازگشت به محصولات</a>
+<div class="section-heading standalone">
+  <h2>{{ product.name if product else section_title }}</h2>
+  {% if product and product.is_active %}<a class="text-link" href="{{ url_for('product', slug=product.slug) }}">نمایش در فروشگاه</a>{% endif %}
+</div>
+<section class="surface workspace-panel">
+  {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+  <form class="form-stack" method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+    <div class="field-grid">
+      <label>نام محصول <input name="name" value="{{ fields.name }}" required maxlength="100"></label>
+      <label>نشانی (اختیاری) <input name="slug" value="{{ fields.slug }}" maxlength="80" dir="ltr" pattern="[a-z0-9]+(?:\x2D[a-z0-9]+)*" placeholder="recycled-notebook"></label>
+      <label>دسته
+        <select name="category_id" required>
+          <option value="">انتخاب دسته</option>
+          {% for category in choices %}<option value="{{ category.id }}"{% if fields.category_id == category.id|string %} selected{% endif %}>{{ category.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>نوع محصول
+        <select name="kind">
+          <option value="">بدون نوع</option>
+          {% for key, label in kinds.items() %}<option value="{{ key }}"{% if fields.kind == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>رنگ
+        <select name="color">
+          <option value="">بدون رنگ</option>
+          {% for key, option in colors.items() %}<option value="{{ key }}"{% if fields.color == key %} selected{% endif %}>{{ option[0] }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>قیمت (تومان)
+        <input name="price" value="{{ fields.price }}" inputmode="numeric" maxlength="12" aria-describedby="price-hint">
+        <span class="field-hint" id="price-hint">بدون قیمت، محصول قابل سفارش نیست.</span>
+      </label>
+      <label>وضعیت نمایش
+        <select name="is_active">
+          <option value="1"{% if fields.is_active == '1' %} selected{% endif %}>فعال در فروشگاه</option>
+          <option value="0"{% if fields.is_active == '0' %} selected{% endif %}>بایگانی (جدا از سفارش‌های قبلی)</option>
+        </select>
+      </label>
+      <label>زیرعنوان <input name="tagline" value="{{ fields.tagline }}" maxlength="160"></label>
+    </div>
+    <label>توضیحات <textarea name="description" rows="4" maxlength="4000">{{ fields.description }}</textarea></label>
+    <div class="field-grid">
+      <label>مشخصات فنی <textarea name="specifications" rows="4" maxlength="2000">{{ fields.specifications }}</textarea></label>
+      <label>پرسش‌های متداول <textarea name="faq" rows="4" maxlength="2000">{{ fields.faq }}</textarea></label>
+    </div>
+    <label>افزودن تصاویر
+      <input type="file" name="images" accept="image/png,image/jpeg,image/webp" multiple aria-describedby="image-hint">
+      <span class="field-hint" id="image-hint">JPG، PNG یا WebP؛ حداکثر ۶ تصویر و هر کدام ۳ مگابایت. تصویر بدون پس‌زمینه در قاب بهتر دیده می‌شود.</span>
+    </label>
+    <button class="button primary self-start">ذخیرهٔ محصول</button>
+  </form>
+</section>
+{% if product %}
+<section class="surface workspace-panel" id="images">
+  <h3>تصاویر محصول</h3>
+  {% if not photos or not photos[0].is_visible %}
+    <div class="admin-image-preview">{{ frame(product.photo) }}</div>
+    <p class="field-hint">{{ 'تصویر پیش‌فرض در حال نمایش است.' if product.photo else 'تصویری در فروشگاه نمایش داده نمی‌شود.' }}</p>
+  {% endif %}
+  {% if photos %}
+  <div class="admin-media-grid">
+    {% for picture in photos %}
+    <article>
+      {{ frame('upload:' ~ picture.id) }}
+      <form class="actions" method="post" action="{{ url_for('admin.product_image', product_id=product.id, image_id=picture.id) }}">
+        {{ csrf() }}
+        {% if picture.is_visible %}
+          {% if loop.first %}<span class="status status-shipped">کاور</span>{% else %}<button class="button secondary small" name="action" value="cover">انتخاب کاور</button>{% endif %}
+          <button class="button small secondary" name="action" value="hide">پنهان کردن</button>
+        {% else %}
+          <span class="status">فقط مدیران</span>
+          <button class="button small secondary" name="action" value="show">نمایش در فروشگاه</button>
+        {% endif %}
+        <button class="button small quiet danger-text" name="action" value="remove">حذف تصویر</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
