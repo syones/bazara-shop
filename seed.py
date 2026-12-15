@@ -21,6 +21,8 @@ class Product(NamedTuple):
     specifications: str
     faq: str
     image: str
+    material: str = ""
+    dimensions: str = ""
     position: int | None = None
 
 
@@ -220,11 +222,11 @@ def seed(db):
         db.execute(
             """INSERT OR IGNORE INTO products
                (category_id, slug, name, price, kind, color, tagline, description,
-                specifications, faq, image, featured_order)
-               VALUES ((SELECT id FROM categories WHERE slug = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                specifications, faq, image, material, dimensions, featured_order)
+               VALUES ((SELECT id FROM categories WHERE slug = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (product.category, product.slug, product.name, product.price, product.kind, product.color,
              product.tagline, product.description, product.specifications, product.faq,
-             product.image, product.position),
+             product.image, product.material, product.dimensions, product.position),
         )
 
 
@@ -239,8 +241,11 @@ def complete_starter_catalog(db):
                    tagline = COALESCE(NULLIF(tagline, ''), ?),
                    description = COALESCE(NULLIF(description, ''), ?),
                    specifications = COALESCE(NULLIF(specifications, ''), ?),
-                   faq = COALESCE(NULLIF(faq, ''), ?)
+                   faq = COALESCE(NULLIF(faq, ''), ?),
+                   material = COALESCE(NULLIF(material, ''), ?),
+                   dimensions = COALESCE(NULLIF(dimensions, ''), ?)
                WHERE slug = ? AND image = ? AND name = ? AND is_active = 1""",
             (product.price, product.kind, product.color, product.tagline, product.description,
-             product.specifications, product.faq, product.slug, product.image, product.name),
+             product.specifications, product.faq, product.material, product.dimensions,
+             product.slug, product.image, product.name),
         )

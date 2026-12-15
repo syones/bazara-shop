@@ -5,9 +5,25 @@
 <div class="page-heading"><h1>پنل مدیریت</h1><p>فروشگاه، سفارش‌ها و پشتیبانی مشتریان</p></div>
 <div class="workspace">
   <aside class="surface workspace-nav admin-nav">
-    <nav aria-label="مدیریت فروشگاه">
-      <a href="{{ url_for('admin.dashboard') }}"{% if not nav_item %} aria-current="page"{% endif %}>نمای کلی</a>
-      {% for section, label in [('orders', 'سفارش‌ها'), ('products', 'محصولات'), ('categories', 'دسته‌بندی‌ها'), ('users', 'کاربران'), ('reviews', 'دیدگاه‌ها'), ('messages', 'پیام‌ها')] %}
+    <div class="admin-profile">
+      <span class="admin-avatar" aria-hidden="true">{{ (g.user.name or 'admin')[:1]|upper }}</span>
+      <strong>admin</strong>
+      <span class="field-hint">مدیر</span>
+    </div>
+    <nav aria-label="پنل مدیریت">
+      <a href="{{ url_for('admin.dashboard') }}"{% if nav_item == 'dashboard' or not nav_item %} aria-current="page"{% endif %}>داشبورد ادمین</a>
+      <a href="{{ url_for('admin.listing', section='orders') }}"{% if nav_item == 'orders' %} aria-current="page"{% endif %}>همهٔ سفارش‌ها</a>
+      <a href="{{ url_for('admin.listing', section='products') }}"{% if nav_item == 'products' %} aria-current="page"{% endif %}>محصولات من</a>
+      <a href="{{ url_for('admin.product') }}">افزودن محصول</a>
+      <a href="{{ url_for('cart.view') }}">سبد خرید</a>
+      <a href="{{ url_for('home') }}">مشاهده فروشگاه</a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="admin-logout">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button type="submit" class="danger-text">خروج</button>
+      </form>
+    </nav>
+    <nav aria-label="مدیریت پیشرفته" class="admin-extra-nav">
+      {% for section, label in [('categories', 'دسته‌بندی‌ها'), ('users', 'کاربران'), ('reviews', 'دیدگاه‌ها'), ('messages', 'پیام‌ها')] %}
         <a href="{{ url_for('admin.listing', section=section) }}"{% if nav_item == section %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>

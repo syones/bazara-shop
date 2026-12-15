@@ -50,7 +50,7 @@ def test_v1_fills_only_missing_starter_fields_once(tmp_path):
     db.close()
 
     with make_app(tmp_path).app_context(), get_db() as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 5
         rows = {row["slug"]: row for row in db.execute("SELECT * FROM catalog_products")}
         assert rows["wooden-sharpener"]["price"] == 24000 and rows["wooden-sharpener"]["faq"]
         assert rows["recycled-tote"]["price"] == 123456 and rows["recycled-tote"]["tagline"] == "Custom"

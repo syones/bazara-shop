@@ -33,6 +33,8 @@
           {% for key, option in colors.items() %}<option value="{{ key }}"{% if fields.color == key %} selected{% endif %}>{{ option[0] }}</option>{% endfor %}
         </select>
       </label>
+      <label>جنس <input name="material" value="{{ fields.material }}" maxlength="120"></label>
+      <label>ابعاد <input name="dimensions" value="{{ fields.dimensions }}" maxlength="120"></label>
       <label>قیمت (تومان)
         <input name="price" value="{{ fields.price }}" inputmode="numeric" maxlength="12" aria-describedby="price-hint">
         <span class="field-hint" id="price-hint">بدون قیمت، محصول قابل سفارش نیست.</span>

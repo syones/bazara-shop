@@ -8,6 +8,13 @@
     <p class="product-category"><a href="{{ url_for('products', category=p.category_slug) }}">{{ p.category_name }}</a></p>
     <h1 class="product-title">{{ p.name }} <span class="title-doodle" aria-hidden="true">///</span></h1>
     {% if p.tagline %}<p class="product-tagline">{{ p.tagline }}</p>{% endif %}
+    {% if kind_label or p.material or p.dimensions %}
+    <dl class="product-details" aria-label="جزئیات محصول">
+      {% if kind_label %}<div><dt>نوع محصول</dt><dd>{{ kind_label }}</dd></div>{% endif %}
+      {% if p.material %}<div><dt>جنس</dt><dd>{{ p.material }}</dd></div>{% endif %}
+      {% if p.dimensions %}<div><dt>ابعاد</dt><dd>{{ p.dimensions }}</dd></div>{% endif %}
+    </dl>
+    {% endif %}
     {% if reviews %}
       {% set average = (reviews|sum(attribute='rating')) / (reviews|length) %}
       <a class="text-link rating-summary" href="{{ url_for('product', slug=p.slug, tab='reviews', _anchor='product-information') }}">

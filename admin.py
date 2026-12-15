@@ -2,6 +2,8 @@
 import secrets
 import sqlite3
 
+from datetime import date, timedelta
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from catalog import COLORS, KINDS
@@ -12,7 +14,7 @@ from security import admin_required
 from validation import SLUG, amount
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
-PRODUCT_FIELDS = ("name", "slug", "category_id", "price", "is_active", "kind", "color", "tagline", "description", "specifications", "faq")
+PRODUCT_FIELDS = ("name", "slug", "category_id", "price", "is_active", "kind", "color", "tagline", "description", "specifications", "faq", "material", "dimensions")
 REVIEW_STATES = {"pending": "در انتظار بررسی", "published": "منتشر شده", "hidden": "پنهان"}
 
 
@@ -21,13 +23,74 @@ REVIEW_STATES = {"pending": "در انتظار بررسی", "published": "منت
 def dashboard():
     db = get_db()
     counts = db.execute(
-        """SELECT (SELECT COUNT(*) FROM orders WHERE status = 'pending') AS pending,
+        """SELECT (SELECT COUNT(*) FROM orders) AS total_orders,
+                  (SELECT COUNT(*) FROM orders WHERE status = 'pending') AS pending,
                   (SELECT COUNT(*) FROM products WHERE is_active = 1) AS active_products,
                   (SELECT COUNT(*) FROM users WHERE is_admin = 0) AS customers,
                   (SELECT COUNT(*) FROM messages WHERE is_read = 0) AS messages"""
     ).fetchone()
+    total_revenue = db.execute(
+        "SELECT COALESCE(SUM(i.quantity * i.unit_price), 0) FROM order_items i"
+    ).fetchone()[0]
+    approved_revenue = db.execute(
+        """SELECT COALESCE(SUM(i.quantity * i.unit_price), 0)
+           FROM order_items i JOIN orders o ON o.id = i.order_id
+           WHERE o.status IN ('paid', 'shipped')"""
+    ).fetchone()[0]
+    status_counts = {
+        status: db.execute("SELECT COUNT(*) FROM orders WHERE status = ?", (status,)).fetchone()[0]
+        for status in STATUS_LABELS
+    }
+    status_colors = {
+        "pending": "#d9a066", "paid": "#6f8f6b", "shipped": "#a7c4a0", "cancelled": "#b8b0a5",
+    }
+    status_total = sum(status_counts.values()) or 1
+    status_segments = []
+    cursor = 0.0
+    stops = []
+    for status, label in STATUS_LABELS.items():
+        count = status_counts[status]
+        percent = count / status_total * 100
+        status_segments.append({"label": label, "color": status_colors.get(status, "#ccc"), "count": count, "percent": percent})
+        stops.append(f"{status_colors.get(status, '#ccc')} {cursor:.2f}% {cursor + percent:.2f}%")
+        cursor += percent
+    donut_style = "conic-gradient(" + ", ".join(stops) + ")" if stops else "conic-gradient(#eee 0 100%)"
+    days = [date.today() - timedelta(days=13 - index) for index in range(14)]
+    order_counts = {
+        row[0]: row[1] for row in db.execute(
+            "SELECT substr(created_at, 1, 10), COUNT(*) FROM orders GROUP BY substr(created_at, 1, 10)"
+        )
+    }
+    revenue_counts = {
+        row[0]: row[1] for row in db.execute(
+            """SELECT substr(o.created_at, 1, 10), COALESCE(SUM(i.quantity * i.unit_price), 0)
+               FROM orders o LEFT JOIN order_items i ON i.order_id = o.id
+               GROUP BY substr(o.created_at, 1, 10)"""
+        )
+    }
+    trend_labels = [f"{day.month}/{day.day}" for day in days]
+    trend_values = [order_counts.get(day.isoformat(), 0) for day in days]
+    revenue_values = [revenue_counts.get(day.isoformat(), 0) for day in days]
+    max_trend = max(max(trend_values, default=0), 1)
+    max_revenue = max(max(revenue_values, default=0), 1)
+    chart_width = 560
+    chart_height = 180
+    trend_points = []
+    for index, value in enumerate(trend_values):
+        x = 24 + index * (chart_width - 48) / 13
+        y = chart_height - 24 - (value / max_trend) * (chart_height - 48)
+        trend_points.append(f"{x:.1f},{y:.1f}")
+    trend_polyline = " ".join(trend_points)
+    area_points = trend_polyline + f" {24 + 13 * (chart_width - 48) / 13:.1f},{chart_height - 24} 24,{chart_height - 24}"
     recent = db.execute(ORDER_LIST + " ORDER BY o.id DESC LIMIT 6").fetchall()
-    return render_template("admin/dashboard.html", counts=counts, recent=recent)
+    return render_template(
+        "admin/dashboard.html", counts=counts, total_revenue=total_revenue,
+        approved_revenue=approved_revenue, status_segments=status_segments,
+        donut_style=donut_style, trend_labels=trend_labels,
+        trend_values=trend_values, trend_polyline=trend_polyline,
+        area_points=area_points, max_trend=max_trend, revenue_values=revenue_values,
+        max_revenue=max_revenue, recent=recent,
+    )
 
 
 @bp.get("/<any(products, orders, users, categories, reviews, messages):section>")
@@ -112,12 +175,12 @@ def product(product_id=None):
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 if product_id is None:
-                    product_id = db.execute(
+                    product_id =                         db.execute(
                         """INSERT INTO products
                            (name, slug, category_id, price, is_active, kind, color, tagline, description,
-                            specifications, faq, image)
+                            specifications, faq, image, material, dimensions)
                            VALUES (:name, :slug, :category_id, :price, :is_active, :kind, :color, :tagline,
-                                   :description, :specifications, :faq, '')""",
+                                   :description, :specifications, :faq, '', :material, :dimensions)""",
                         values,
                     ).lastrowid
                 else:
@@ -125,7 +188,8 @@ def product(product_id=None):
                             """UPDATE products SET name = :name, slug = :slug, category_id = :category_id,
                                    price = :price, is_active = :is_active, kind = :kind, color = :color,
                                    tagline = :tagline, description = :description,
-                                   specifications = :specifications, faq = :faq WHERE id = :id""",
+                                   specifications = :specifications, faq = :faq,
+                                   material = :material, dimensions = :dimensions WHERE id = :id""",
                         dict(values, id=product_id),
                     )
                 existing = db.execute(
@@ -164,7 +228,7 @@ def _product_values(fields, categories):
         raise ValueError("وضعیت نمایش محصول معتبر نیست.")
     if fields["kind"] not in ("", *KINDS) or fields["color"] not in ("", *COLORS):
         raise ValueError("نوع محصول یا رنگ انتخاب‌شده معتبر نیست.")
-    for key, limit in (("tagline", 160), ("description", 4000), ("specifications", 2000), ("faq", 2000)):
+    for key, limit in (("tagline", 160), ("description", 4000), ("specifications", 2000), ("faq", 2000), ("material", 120), ("dimensions", 120)):
         if len(fields[key]) > limit:
             raise ValueError("طول عنوان کوتاه، توضیحات، مشخصات یا سؤالات بیش از حد مجاز است.")
     return dict(fields, slug=slug, price=amount(fields["price"]))

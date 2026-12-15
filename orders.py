@@ -1,10 +1,10 @@
 from flask import abort
 
 STATUS_LABELS = {
-    "pending": "در انتظار پیگیری",
-    "paid": "پرداخت آفلاین تأیید شد",
-    "shipped": "ارسال شد",
-    "cancelled": "لغو شد",
+    "pending": "در انتظار بررسی",
+    "paid": "پرداخت شده",
+    "shipped": "ارسال‌شده",
+    "cancelled": "لغو شده",
 }
 
 STATUS_TRANSITIONS = {

@@ -41,9 +41,9 @@ def test_checkout_and_fulfillment(tmp_path):
     assert post(customer, "/cart/checkout", checkout_key=key, address=" ").status_code == 400
 
     order = post(customer, "/cart/checkout", checkout_key=key, address="Address")
-    assert order.location == "/account/orders/1"
+    assert order.location == "/cart/success/1"
     assert post(customer, "/cart/checkout", checkout_key=key, address="Address").location == order.location
-    order_page = customer.get(order.location)
+    order_page = customer.get("/account/orders/1")
     assert order_page.status_code == 200
     for heading in ("تعداد", "قیمت واحد", "مبلغ"):
         assert f'data-label="{heading}"' in order_page.get_data(as_text=True)

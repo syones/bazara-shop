@@ -23,6 +23,9 @@ def migrate(db):
         if version < 4:
             _upgrade_bazara_catalog(db)
             db.execute("PRAGMA user_version = 4")
+        if version < 5:
+            _add_material_dimensions(db)
+            db.execute("PRAGMA user_version = 5")
 
 
 def _columns(db, table):
@@ -41,6 +44,8 @@ def _add_catalog_fields(db):
     _add_column(db, "products", "faq TEXT NOT NULL DEFAULT ''")
     _add_column(db, "products", "kind TEXT NOT NULL DEFAULT ''")
     _add_column(db, "products", "color TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "products", "material TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "products", "dimensions TEXT NOT NULL DEFAULT ''")
     _add_column(db, "users", "auth_version INTEGER NOT NULL DEFAULT 0")
     _add_column(db, "orders", "recipient TEXT NOT NULL DEFAULT ''")
     _add_column(db, "orders", "phone TEXT NOT NULL DEFAULT ''")
@@ -86,6 +91,11 @@ def _add_media_visibility(db):
         "is_visible INTEGER NOT NULL DEFAULT 1 CHECK (is_visible IN (0,1))",
     )
     _rebuild_catalog_view(db)
+
+
+def _add_material_dimensions(db):
+    _add_column(db, "products", "material TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "products", "dimensions TEXT NOT NULL DEFAULT ''")
 
 
 def _upgrade_bazara_catalog(db):

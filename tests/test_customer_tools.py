@@ -37,13 +37,16 @@ def test_order_cancellation_and_verified_reviews(tmp_path):
             key = state["checkout"]["key"]
         return post(customer, "/cart/checkout", checkout_key=key, address="Buyer address").location
 
-    order_url = place_order()
+    success_url = place_order()
+    assert customer.get(success_url).status_code == 200
+    order_url = success_url.replace("/cart/success/", "/account/orders/")
     assert customer.get(order_url).status_code == 200
     assert post(customer, order_url, action="cancel").status_code == 302
     assert post(customer, order_url, action="cancel").status_code == 409
     assert post(customer, "/products/classic-black-pencil", rating=5, body="Great product").status_code == 403
-    order_url = place_order()
-    order_id = order_url.rsplit("/", 1)[1]
+    success_url = place_order()
+    order_id = success_url.rsplit("/", 1)[1]
+    order_url = f"/account/orders/{order_id}"
     assert post(staff, f"/admin/orders/{order_id}", previous="pending", status="shipped",
                 tracking="ABC123").status_code == 302
     assert b"ABC123" in customer.get(order_url).data

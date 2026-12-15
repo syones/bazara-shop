@@ -4,6 +4,7 @@ import secrets
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
 from db import get_db
+from orders import order_detail
 from security import login_required
 
 bp = Blueprint("cart", __name__, url_prefix="/cart")
@@ -37,6 +38,13 @@ def purchasable(items):
 def view():
     items = cart_items(get_db())
     return render_template("cart.html", items=items, total=total(items), ready=purchasable(items))
+
+
+@bp.get("/success/<int:order_id>")
+@login_required
+def success(order_id):
+    order, items, total = order_detail(get_db(), order_id, g.user["id"])
+    return render_template("order_success.html", order=order, items=items, total=total)
 
 
 @bp.post("/add/<int:product_id>")
@@ -101,7 +109,7 @@ def checkout():
                 if key == confirmation.get("key"):
                     session.pop("cart", None)
                     session.pop("checkout", None)
-                return redirect(url_for("account.order", order_id=existing["order_id"]))
+                return redirect(url_for("cart.success", order_id=existing["order_id"]))
             items = cart_items(db)
             if (not key or key != confirmation.get("key") or not purchasable(items)
                     or quote(items) != confirmation.get("quote")):
@@ -127,8 +135,8 @@ def checkout():
             db.execute("INSERT INTO order_events (order_id, status) VALUES (?, 'pending')", (order_id,))
         session.pop("cart", None)
         session.pop("checkout", None)
-        flash("سفارش ثبت شد. پرداخت آنلاین انجام نشده است.")
-        return redirect(url_for("account.order", order_id=order_id))
+        flash("سفارش شما با موفقیت ثبت شد.")
+        return redirect(url_for("cart.success", order_id=order_id))
 
     items = cart_items(db)
     if not purchasable(items):

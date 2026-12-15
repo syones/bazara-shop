@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_ui.html" import status_badge with context %}
+{% block title %}سفارش ثبت شد | بازآرا{% endblock %}
+{% block content %}
+<div class="notice notice-success">سفارش شما با موفقیت ثبت شد.</div>
+<section class="order-success-card surface">
+  <h1>سفارش ثبت شد</h1>
+  <p>از خرید شما سپاسگزاریم، جزئیات سفارش در ادامه آمده است.</p>
+  <div class="order-success-rows">
+    <div class="order-success-row">
+      <strong>{{ order.id }}</strong>
+      <span>شمارهٔ سفارش</span>
+    </div>
+    <div class="order-success-row">
+      {{ status_badge(order.status) }}
+      <span>وضعیت</span>
+    </div>
+    <div class="order-success-row">
+      <strong>{{ total|toman }}</strong>
+      <span>مبلغ کل</span>
+    </div>
+  </div>
+  <div class="order-success-actions">
+    <a class="button primary" href="{{ url_for('account.order', order_id=order.id) }}">مشاهده در پنل</a>
+    <a class="button secondary" href="{{ url_for('products') }}">ادامه خرید</a>
+  </div>
+</section>
+{% endblock %}

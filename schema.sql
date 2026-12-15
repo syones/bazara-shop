@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS products (
   description TEXT NOT NULL DEFAULT '',
   price INTEGER CHECK (price >= 0),          -- toman; NULL = not priced yet
   image TEXT NOT NULL,
+  material TEXT NOT NULL DEFAULT '',
+  dimensions TEXT NOT NULL DEFAULT '',
   featured_order INTEGER                     -- home page position; NULL = not shown
 );
 CREATE TABLE IF NOT EXISTS users (
